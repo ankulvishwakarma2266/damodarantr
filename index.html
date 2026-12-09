@@ -1,1437 +1,467 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>RADHIKA TRADER - Market Intelligence</title>
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&family=DM+Sans:wght@400;500;600&display=swap"
-    rel="stylesheet"
-  />
-
-  <style>
-    *,
-    *::before,
-    *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --green: #00ff88;
-      --green-dim: #00c466;
-      --red: #ff3355;
-      --blue: #00aaff;
-      --gold: #ffcc00;
-
-      --bg: #080c10;
-      --bg2: #0d1318;
-      --bg3: #111820;
-
-      --border: rgba(0, 255, 136, 0.12);
-      --border2: rgba(255, 255, 255, 0.06);
-
-      --text: #e8eef4;
-      --muted: rgba(232, 238, 244, 0.45);
-
-      --font-mono: "Share Tech Mono", monospace;
-      --font-display: "Orbitron", sans-serif;
-      --font-body: "DM Sans", sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      overflow-x: hidden;
-      min-height: 100vh;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(0, 0, 0, 0.05) 2px,
-        rgba(0, 0, 0, 0.05) 4px
-      );
-
-      pointer-events: none;
-      z-index: 9999;
-    }
-
-    .grid-bg {
-      position: fixed;
-      inset: 0;
-
-      background-image:
-        linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
-
-      background-size: 40px 40px;
-      z-index: 0;
-    }
-
-    /* =========================
-       TICKER
-    ========================= */
-
-    .ticker-wrap {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-
-      height: 34px;
-
-      background: #08110c;
-
-      border-bottom: 1px solid var(--border);
-
-      overflow: hidden;
-
-      z-index: 100;
-
-      display: flex;
-      align-items: center;
-    }
-
-    .ticker-inner {
-      display: flex;
-      white-space: nowrap;
-
-      animation: tickerMove 30s linear infinite;
-    }
-
-    @keyframes tickerMove {
-      from {
-        transform: translateX(0);
-      }
-
-      to {
-        transform: translateX(-50%);
-      }
-    }
-
-    .ticker-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-
-      padding: 0 22px;
-
-      border-right: 1px solid rgba(0, 255, 136, 0.08);
-
-      font-family: var(--font-mono);
-      font-size: 11px;
-    }
-
-    .ticker-sym {
-      color: #fff;
-      font-weight: 700;
-    }
-
-    .ticker-val {
-      color: var(--green);
-    }
-
-    .ticker-val.down {
-      color: var(--red);
-    }
-
-    .ticker-chg {
-      opacity: 0.7;
-    }
-
-    /* =========================
-       STATUS BAR
-    ========================= */
-
-    .status-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-
-      height: 26px;
-
-      background: #08110c;
-
-      border-top: 1px solid var(--border);
-
-      z-index: 100;
-
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      padding: 0 16px;
-    }
-
-    .status-bar span {
-      font-size: 10px;
-      font-family: var(--font-mono);
-      color: var(--muted);
-    }
-
-    .online {
-      color: var(--green);
-    }
-
-    /* =========================
-       BG CHART
-    ========================= */
-
-    .chart-bg {
-      position: fixed;
-      inset: auto 0 26px 0;
-
-      height: 220px;
-
-      opacity: 0.1;
-
-      z-index: 0;
-
-      pointer-events: none;
-    }
-
-    /* =========================
-       MAIN
-    ========================= */
-
-    .main {
-      position: relative;
-      z-index: 1;
-
-      min-height: 100vh;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      padding: 60px 16px 50px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 450px;
-    }
-
-    /* =========================
-       PANEL
-    ========================= */
-
-    .panel {
-      position: relative;
-
-      background: var(--bg2);
-
-      border: 1px solid var(--border);
-
-      border-radius: 6px;
-
-      overflow: hidden;
-
-      box-shadow:
-        0 0 30px rgba(0, 255, 136, 0.08),
-        inset 0 0 30px rgba(0, 255, 136, 0.02);
-    }
-
-    .panel::before {
-      content: "";
-
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-
-      height: 2px;
-
-      background: linear-gradient(
-        90deg,
-        var(--green),
-        var(--blue),
-        var(--green)
-      );
-
-      background-size: 200% 100%;
-
-      animation: gradientMove 3s linear infinite;
-    }
-
-    @keyframes gradientMove {
-      from {
-        background-position: 0% 0%;
-      }
-
-      to {
-        background-position: 200% 0%;
-      }
-    }
-
-    /* =========================
-       HEADER
-    ========================= */
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      padding: 12px 16px;
-
-      background: #09150f;
-
-      border-bottom: 1px solid var(--border);
-    }
-
-    .panel-title {
-      color: var(--green);
-
-      font-size: 11px;
-
-      letter-spacing: 2px;
-
-      font-family: var(--font-mono);
-    }
-
-    .panel-controls {
-      display: flex;
-      gap: 6px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-
-    .dot-r {
-      background: var(--red);
-    }
-
-    .dot-y {
-      background: var(--gold);
-    }
-
-    .dot-g {
-      background: var(--green);
-    }
-
-    /* =========================
-       PROFILE
-    ========================= */
-
-    .profile-block {
-      padding: 20px;
-
-      border-bottom: 1px solid var(--border2);
-    }
-
-    .profile-inner {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-    }
-
-    .avatar {
-      width: 78px;
-      height: 78px;
-
-      border-radius: 4px;
-
-      overflow: hidden;
-
-      flex-shrink: 0;
-
-      border: 1px solid var(--green);
-
-      background: #09150f;
-
-      position: relative;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      color: var(--green);
-
-      font-family: var(--font-mono);
-
-      font-size: 11px;
-
-      box-shadow:
-        0 0 20px rgba(0, 255, 136, 0.15),
-        inset 0 0 20px rgba(0, 255, 136, 0.05);
-    }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .avatar-corner {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-
-      width: 18px;
-      height: 18px;
-
-      border-top: 1px solid var(--green);
-      border-left: 1px solid var(--green);
-    }
-
-    .trader-name {
-      font-family: var(--font-display);
-
-      font-size: 20px;
-
-      font-weight: 900;
-
-      letter-spacing: 2px;
-
-      line-height: 1.1;
-
-      margin-bottom: 6px;
-    }
-
-    .trader-name span {
-      color: var(--green);
-    }
-
-    .trader-sub {
-      font-family: var(--font-mono);
-
-      color: var(--muted);
-
-      font-size: 10px;
-
-      letter-spacing: 1px;
-
-      margin-bottom: 10px;
-    }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag {
-      padding: 4px 8px;
-
-      border-radius: 2px;
-
-      font-size: 9px;
-      font-weight: 700;
-
-      letter-spacing: 1px;
-
-      font-family: var(--font-mono);
-    }
-
-    .tag-green {
-      color: var(--green);
-
-      background: rgba(0, 255, 136, 0.1);
-
-      border: 1px solid rgba(0, 255, 136, 0.2);
-    }
-
-    .tag-blue {
-      color: var(--blue);
-
-      background: rgba(0, 170, 255, 0.1);
-
-      border: 1px solid rgba(0, 170, 255, 0.2);
-    }
-
-    .tag-red {
-      color: var(--red);
-
-      background: rgba(255, 51, 85, 0.1);
-
-      border: 1px solid rgba(255, 51, 85, 0.2);
-
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .blink-dot {
-      width: 5px;
-      height: 5px;
-
-      border-radius: 50%;
-
-      background: var(--red);
-
-      animation: blink 1s infinite;
-    }
-
-    @keyframes blink {
-      0%,
-      100% {
-        opacity: 1;
-      }
-
-      50% {
-        opacity: 0;
-      }
-    }
-
-    /* =========================
-       STATS
-    ========================= */
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-
-      border-bottom: 1px solid var(--border2);
-    }
-
-    .stat-cell {
-      text-align: center;
-
-      padding: 14px;
-
-      border-right: 1px solid var(--border2);
-    }
-
-    .stat-cell:last-child {
-      border-right: none;
-    }
-
-    .stat-val {
-      font-family: var(--font-mono);
-
-      font-size: 18px;
-      font-weight: 700;
-
-      margin-bottom: 4px;
-
-      color: var(--green);
-    }
-
-    .stat-val.gold {
-      color: var(--gold);
-    }
-
-    .stat-label {
-      color: var(--muted);
-
-      font-size: 9px;
-
-      letter-spacing: 1px;
-
-      font-family: var(--font-mono);
-
-      text-transform: uppercase;
-    }
-
-    /* =========================
-       MINI CHART
-    ========================= */
-
-    .chart-section {
-      padding: 14px;
-
-      background: rgba(0, 0, 0, 0.2);
-
-      border-bottom: 1px solid var(--border2);
-    }
-
-    .chart-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      margin-bottom: 12px;
-
-      font-size: 9px;
-
-      letter-spacing: 2px;
-
-      font-family: var(--font-mono);
-
-      color: var(--muted);
-    }
-
-    .chart-label .up {
-      color: var(--green);
-    }
-
-    .candle-chart {
-      height: 70px;
-
-      display: flex;
-      align-items: flex-end;
-
-      gap: 3px;
-    }
-
-    .candle {
-      flex: 1;
-
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .wick {
-      width: 1px;
-
-      background: currentColor;
-
-      opacity: 0.5;
-    }
-
-    .body {
-      width: 70%;
-
-      border-radius: 1px;
-    }
-
-    .candle.bull {
-      color: var(--green);
-    }
-
-    .candle.bear {
-      color: var(--red);
-    }
-
-    .candle.bull .body {
-      background: var(--green);
-    }
-
-    .candle.bear .body {
-      background: var(--red);
-    }
-
-    /* =========================
-       FEATURES
-    ========================= */
-
-    .features {
-      padding: 14px;
-
-      display: flex;
-      flex-direction: column;
-
-      gap: 8px;
-
-      border-bottom: 1px solid var(--border2);
-    }
-
-    .feat-row {
-      display: flex;
-      align-items: center;
-
-      gap: 12px;
-
-      background: var(--bg3);
-
-      border: 1px solid var(--border2);
-
-      padding: 12px;
-
-      border-radius: 4px;
-
-      transition: 0.25s;
-    }
-
-    .feat-row:hover {
-      transform: translateX(4px);
-
-      border-color: rgba(0, 255, 136, 0.25);
-
-      background: rgba(0, 255, 136, 0.04);
-    }
-
-    .feat-icon {
-      width: 38px;
-      height: 38px;
-
-      flex-shrink: 0;
-
-      border-radius: 4px;
-
-      border: 1px solid rgba(0, 255, 136, 0.2);
-
-      background: rgba(0, 255, 136, 0.05);
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      font-size: 18px;
-    }
-
-    .feat-text p {
-      font-size: 14px;
-      font-weight: 600;
-
-      margin-bottom: 2px;
-    }
-
-    .feat-text span {
-      font-size: 10px;
-
-      color: var(--muted);
-
-      font-family: var(--font-mono);
-    }
-
-    .feat-arrow {
-      margin-left: auto;
-
-      color: rgba(0, 255, 136, 0.35);
-
-      font-family: var(--font-mono);
-    }
-
-    /* =========================
-       CTA
-    ========================= */
-
-    .cta-block {
-      padding: 14px;
-    }
-
-    .cta-btn {
-      position: relative;
-
-      width: 100%;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      gap: 10px;
-
-      text-decoration: none;
-
-      padding: 16px;
-
-      border-radius: 4px;
-
-      border: 1px solid var(--green);
-
-      overflow: hidden;
-
-      color: var(--green);
-
-      font-family: var(--font-display);
-
-      letter-spacing: 3px;
-
-      font-size: 13px;
-      font-weight: 700;
-
-      transition: 0.3s;
-    }
-
-    .cta-btn::before {
-      content: "";
-
-      position: absolute;
-      inset: 0;
-
-      background: var(--green);
-
-      transform: translateX(-100%);
-
-      transition: transform 0.3s ease;
-    }
-
-    .cta-btn:hover::before {
-      transform: translateX(0);
-    }
-
-    .cta-btn:hover {
-      color: #000;
-
-      box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
-    }
-
-    .cta-btn span,
-    .cta-btn svg {
-      position: relative;
-      z-index: 1;
-    }
-
-    .cmd-prefix {
-      opacity: 0.6;
-
-      font-family: var(--font-mono);
-    }
-
-    .text-small {
-      font-size: 11px;
-      white-space: nowrap;
-    }
-
-    /* =========================
-       FOOTER
-    ========================= */
-
-    .footer-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      padding: 12px 14px;
-
-      background: #060a08;
-
-      border-top: 1px solid var(--border);
-    }
-
-    .footer-bar p {
-      font-size: 9px;
-
-      font-family: var(--font-mono);
-
-      color: rgba(255, 255, 255, 0.25);
-    }
-
-    .credit {
-      color: rgba(0, 255, 136, 0.4) !important;
-    }
-
-    /* =========================
-       ADS BANNER
-    ========================= */
-
-    .ads-banner-wrap {
-      display: flex;
-      justify-content: center;
-
-      margin-top: 14px;
-      margin-bottom: 12px;
-
-      position: relative;
-      z-index: 2;
-    }
-
-    .ads-banner {
-      background: linear-gradient(
-        135deg,
-        #4f46e5,
-        #9333ea,
-        #ec4899
-      );
-
-      padding: 10px 16px;
-
-      border-radius: 12px;
-
-      border: 1px solid rgba(255, 255, 255, 0.18);
-
-      box-shadow: 0 0 14px rgba(147, 51, 234, 0.35);
-
-      animation: adsGlow 2s infinite alternate;
-
-      color: #fff;
-
-      font-size: 13px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      gap: 6px;
-
-      flex-wrap: wrap;
-
-      text-align: center;
-    }
-
-    .ads-label {
-      font-weight: 500;
-    }
-
-    .ads-link {
-      color: #6cb6ff;
-
-      text-decoration: none;
-
-      font-weight: 700;
-
-      border-bottom: 1px solid rgba(108, 182, 255, 0.6);
-
-      text-shadow: 0 0 6px #6cb6ff;
-
-      transition: 0.25s ease;
-    }
-
-    .ads-link:hover {
-      color: #fff;
-      border-color: #fff;
-    }
-
-    .ads-text {
-      font-weight: 500;
-    }
-
-    @keyframes adsGlow {
-      from {
-        box-shadow: 0 0 8px #9333ea;
-      }
-
-      to {
-        box-shadow: 0 0 18px #ec4899;
-      }
-    }
-
-    /* =========================
-       ANIMATIONS
-    ========================= */
-
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(18px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .a1 {
-      animation: fadeUp 0.5s 0s both;
-    }
-
-    .a2 {
-      animation: fadeUp 0.5s 0.1s both;
-    }
-
-    .a3 {
-      animation: fadeUp 0.5s 0.2s both;
-    }
-
-    .a4 {
-      animation: fadeUp 0.5s 0.3s both;
-    }
-
-    .a5 {
-      animation: fadeUp 0.5s 0.4s both;
-    }
-
-    /* =========================
-       RESPONSIVE
-    ========================= */
-
-    @media (max-width: 480px) {
-      .main {
-        padding-left: 10px;
-        padding-right: 10px;
-      }
-
-      .trader-name {
-        font-size: 16px;
-      }
-
-      .stat-val {
-        font-size: 15px;
-      }
-
-      .ticker-item {
-        padding: 0 16px;
-      }
-
-      .ads-banner {
-        width: 100%;
-        font-size: 12px;
-      }
-    }
-
-    body::-webkit-scrollbar {
-      display: none;
-    }
-  </style>
-</head>
-
-<body>
-
-  <div class="grid-bg"></div>
-
-  <!-- =========================
-       TICKER
-  ========================= -->
-
-  <div class="ticker-wrap">
-    <div class="ticker-inner" id="ticker"></div>
+<div id="gautam-trading-page">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
+
+#gautam-trading-page,
+#gautam-trading-page *{
+  box-sizing:border-box;
+}
+
+#gautam-trading-page{
+  width:100%;
+  min-height:100vh;
+  margin:0;
+  padding:0 0 45px;
+  background:#050d1b;
+  color:#fff;
+  font-family:'Poppins','Noto Sans Devanagari',sans-serif;
+  text-align:center;
+  overflow:hidden;
+  position:relative;
+  isolation:isolate;
+}
+
+/* BACKGROUND GRID */
+
+#gautam-trading-page:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  background:
+  linear-gradient(rgba(140,160,180,.17) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(140,160,180,.17) 1px,transparent 1px),
+  radial-gradient(ellipse at 50% 20%,#40351b 0%,#101a28 42%,#050d1b 85%);
+  background-size:85px 85px,85px 85px,100% 100%;
+}
+
+/* CANDLE EFFECT */
+
+#gautam-trading-page:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:500px 0 0;
+  opacity:.17;
+  background:
+  repeating-linear-gradient(90deg,
+  transparent 0 45px,
+  #00d69b 46px 54px,
+  transparent 55px 95px);
+  mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 85%,transparent);
+  pointer-events:none;
+}
+
+#gautam-trading-page .ticker{
+  width:100%;
+  height:64px;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  white-space:nowrap;
+  background:#101010;
+  border-bottom:1px solid #444;
+}
+
+#gautam-trading-page .ticker-content{
+  display:flex;
+  gap:65px;
+  min-width:max-content;
+  animation:gautam-scroll 22s linear infinite;
+  font-size:22px;
+  font-weight:700;
+}
+
+#gautam-trading-page .green{
+  color:#00df8c;
+}
+
+#gautam-trading-page .red{
+  color:#ff3c57;
+}
+
+@keyframes gautam-scroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+
+/* MAIN HERO */
+
+#gautam-trading-page .hero{
+  padding:75px 22px 45px;
+  max-width:850px;
+  margin:auto;
+}
+
+#gautam-trading-page .profile{
+  width:235px;
+  height:235px;
+  margin:0 auto 40px;
+  border-radius:50%;
+  padding:8px;
+  background:linear-gradient(135deg,#ffe000,#ff8c00);
+  box-shadow:0 0 35px rgba(255,174,0,.28);
+}
+
+#gautam-trading-page .profile img{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  border:5px solid #101827;
+  display:block;
+}
+
+#gautam-trading-page .live-badge{
+  display:inline-block;
+  padding:10px 24px;
+  border-radius:40px;
+  border:1px solid #087c52;
+  background:rgba(0,180,110,.12);
+  color:#00e99a;
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:35px;
+}
+
+#gautam-trading-page h1{
+  font-size:55px;
+  line-height:1.35;
+  font-weight:800;
+  margin:0 0 20px;
+  color:#fff;
+}
+
+#gautam-trading-page h1 span{
+  display:block;
+  background:linear-gradient(90deg,#ffd52c,#ff8500);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+#gautam-trading-page .hindi-title{
+  font-size:27px;
+  color:#aeb9c8;
+  margin:15px 0 40px;
+}
+
+#gautam-trading-page .description{
+  font-size:24px;
+  line-height:1.8;
+  color:#dce2ec;
+  margin:0 auto 45px;
+  max-width:750px;
+}
+
+#gautam-trading-page .description .hindi{
+  display:block;
+  color:#aab5c4;
+  margin-top:8px;
+}
+
+/* TELEGRAM BUTTON */
+
+#gautam-trading-page .telegram-btn{
+  display:block;
+  max-width:510px;
+  width:95%;
+  margin:30px auto;
+  padding:25px 15px;
+  border-radius:100px;
+  text-decoration:none;
+  background:linear-gradient(100deg,#ffd51a,#ff8800);
+  color:#111;
+  font-size:29px;
+  font-weight:800;
+  line-height:1.5;
+  box-shadow:0 12px 35px rgba(255,155,0,.22);
+  transition:.3s;
+}
+
+#gautam-trading-page .telegram-btn:hover{
+  transform:scale(1.03);
+  box-shadow:0 12px 45px rgba(255,155,0,.4);
+}
+
+#gautam-trading-page .telegram-btn small{
+  display:block;
+  font-size:19px;
+  font-weight:600;
+}
+
+#gautam-trading-page .free-text{
+  font-size:21px;
+  color:#aab4c3;
+  margin:25px 0 65px;
+}
+
+/* FEATURES */
+
+#gautam-trading-page .features{
+  max-width:850px;
+  padding:0 35px;
+  margin:0 auto;
+}
+
+#gautam-trading-page .feature-card{
+  text-align:left;
+  padding:37px 38px;
+  margin-bottom:28px;
+  border:1px solid #526071;
+  border-radius:40px;
+  background:rgba(9,23,39,.95);
+  box-shadow:0 8px 25px rgba(0,0,0,.18);
+}
+
+#gautam-trading-page .feature-icon{
+  font-size:48px;
+  display:block;
+  margin-bottom:20px;
+}
+
+#gautam-trading-page .feature-card h3{
+  font-size:29px;
+  font-weight:700;
+  margin:0 0 8px;
+  color:#f4f6fa;
+}
+
+#gautam-trading-page .feature-card p{
+  font-size:21px;
+  color:#aeb9c8;
+  margin:0;
+}
+
+/* BOTTOM CTA */
+
+#gautam-trading-page .bottom-cta{
+  max-width:850px;
+  margin:80px auto 40px;
+  padding:55px 30px;
+  border:1px solid #665c32;
+  border-radius:48px;
+  background:rgba(8,22,39,.97);
+}
+
+#gautam-trading-page .bottom-cta h2{
+  font-size:46px;
+  line-height:1.4;
+  margin:0 0 12px;
+  font-weight:800;
+}
+
+#gautam-trading-page .bottom-cta .hindi{
+  font-size:24px;
+  color:#aeb9c8;
+  margin-bottom:35px;
+}
+
+#gautam-trading-page .disclaimer{
+  padding:25px 15px;
+  font-size:16px;
+  color:#8995a5;
+  line-height:1.8;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media(max-width:600px){
+
+  #gautam-trading-page .hero{
+    padding:65px 17px 35px;
+  }
+
+  #gautam-trading-page .profile{
+    width:220px;
+    height:220px;
+  }
+
+  #gautam-trading-page h1{
+    font-size:37px;
+  }
+
+  #gautam-trading-page .live-badge{
+    font-size:14px;
+    padding:9px 15px;
+  }
+
+  #gautam-trading-page .hindi-title{
+    font-size:21px;
+  }
+
+  #gautam-trading-page .description{
+    font-size:19px;
+  }
+
+  #gautam-trading-page .telegram-btn{
+    font-size:23px;
+    padding:21px 10px;
+  }
+
+  #gautam-trading-page .telegram-btn small{
+    font-size:16px;
+  }
+
+  #gautam-trading-page .free-text{
+    font-size:16px;
+    margin-bottom:55px;
+  }
+
+  #gautam-trading-page .features{
+    padding:0 18px;
+  }
+
+  #gautam-trading-page .feature-card{
+    padding:30px 25px;
+    border-radius:35px;
+    margin-bottom:25px;
+  }
+
+  #gautam-trading-page .feature-icon{
+    font-size:42px;
+  }
+
+  #gautam-trading-page .feature-card h3{
+    font-size:24px;
+  }
+
+  #gautam-trading-page .feature-card p{
+    font-size:17px;
+  }
+
+  #gautam-trading-page .bottom-cta{
+    margin:65px 18px 30px;
+    padding:40px 17px;
+    border-radius:40px;
+  }
+
+  #gautam-trading-page .bottom-cta h2{
+    font-size:34px;
+  }
+
+  #gautam-trading-page .bottom-cta .hindi{
+    font-size:19px;
+  }
+}
+</style>
+
+<!-- MARKET TICKER -->
+
+<div class="ticker">
+  <div class="ticker-content">
+    <span class="green">NIFTY ▲ 0.8%</span>
+    <span class="green">SENSEX ▲ 1.1%</span>
+    <span class="green">GOLD ▲ 0.4%</span>
+    <span class="red">USDINR ▼ 0.2%</span>
+    <span class="green">BANK NIFTY ▲ 0.7%</span>
+
+    <span class="green">NIFTY ▲ 0.8%</span>
+    <span class="green">SENSEX ▲ 1.1%</span>
+    <span class="green">GOLD ▲ 0.4%</span>
+    <span class="red">USDINR ▼ 0.2%</span>
+    <span class="green">BANK NIFTY ▲ 0.7%</span>
   </div>
-
-  <!-- =========================
-       BG CHART
-  ========================= -->
-
-  <svg class="chart-bg" viewBox="0 0 800 200" preserveAspectRatio="none">
-
-    <polyline
-      points="0,150 50,130 100,145 150,90 200,110 250,70 300,85 350,50 400,65 450,40 500,60 550,30 600,50 650,20 700,35 750,15 800,25"
-      fill="none"
-      stroke="#00ff88"
-      stroke-width="1.5"
-    />
-
-    <polyline
-      points="0,150 50,130 100,145 150,90 200,110 250,70 300,85 350,50 400,65 450,40 500,60 550,30 600,50 650,20 700,35 750,15 800,25 800,200 0,200"
-      fill="url(#chartGrad)"
-      stroke="none"
-    />
-
-    <defs>
-      <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#00ff88" stop-opacity="0.15" />
-        <stop offset="100%" stop-color="#00ff88" stop-opacity="0" />
-      </linearGradient>
-    </defs>
-
-  </svg>
-
-  <!-- =========================
-       MAIN
-  ========================= -->
-
-  <div class="main">
-
-    <div class="container">
-
-      <div class="panel a1">
-
-        <!-- HEADER -->
-
-        <div class="panel-header">
-
-          <span class="panel-title">
-            RADHIKA_TRADER // TERMINAL
-          </span>
-
-          <div class="panel-controls">
-            <div class="dot dot-r"></div>
-            <div class="dot dot-y"></div>
-            <div class="dot dot-g"></div>
-          </div>
-
-        </div>
-
-        <!-- PROFILE -->
-
-        <div class="profile-block a2">
-
-          <div class="profile-inner">
-
-            <div class="avatar">
-
-              <img
-                src="./image.png"
-                alt="Radhika Trader"
-                onerror="this.outerHTML='<span>NO IMG</span>'"
-              />
-
-              <div class="avatar-corner"></div>
-
-            </div>
-
-            <div class="profile-meta">
-
-              <div class="trader-name">
-                RADHIKA <br />
-                <span>TRADER</span>
-              </div>
-
-              <div class="trader-sub">
-                MARKET INTELLIGENCE SYSTEM v2.4
-              </div>
-
-              <div class="tag-row">
-
-                <span class="tag tag-green">
-                  ⭐ PREMIUM
-                </span>
-
-                <span class="tag tag-red">
-                  <span class="blink-dot"></span>
-                  LIVE
-                </span>
-
-                <span class="tag tag-blue">
-                  100K+ MEMBERS
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- STATS -->
-
-        <div class="stats-row a3">
-
-          <div class="stat-cell">
-            <div class="stat-val">98.2%</div>
-            <div class="stat-label">Accuracy</div>
-          </div>
-
-          <div class="stat-cell">
-            <div class="stat-val gold">100K+</div>
-            <div class="stat-label">Members</div>
-          </div>
-
-          <div class="stat-cell">
-            <div class="stat-val">24/7</div>
-            <div class="stat-label">Live Feed</div>
-          </div>
-
-        </div>
-
-        <!-- CHART -->
-
-        <div class="chart-section a3">
-
-          <div class="chart-label">
-            <span>// SIGNAL HISTORY</span>
-            <span class="up">▲ +12.4% TODAY</span>
-          </div>
-
-          <div class="candle-chart" id="candleChart"></div>
-
-        </div>
-
-        <!-- FEATURES -->
-
-        <div class="features a4">
-
-          <div class="feat-row">
-
-            <div class="feat-icon">📊</div>
-
-            <div class="feat-text">
-              <p>Expert Analysis</p>
-              <span>PROFESSIONAL MARKET INSIGHTS</span>
-            </div>
-
-            <span class="feat-arrow">▶</span>
-
-          </div>
-
-          <div class="feat-row">
-
-            <div class="feat-icon">⚡</div>
-
-            <div class="feat-text">
-              <p>Real-time Signals</p>
-              <span>LIVE MARKET UPDATES & TRENDS</span>
-            </div>
-
-            <span class="feat-arrow">▶</span>
-
-          </div>
-
-          <div class="feat-row">
-
-            <div class="feat-icon">🎯</div>
-
-            <div class="feat-text">
-              <p>Education Circle</p>
-              <span>CONNECT WITH SAVVY TRADERS</span>
-            </div>
-
-            <span class="feat-arrow">▶</span>
-
-          </div>
-
-        </div>
-
-        <!-- CTA -->
-
-        <div class="cta-block a5">
-
-          <a
-            href="https://telegram.me/+ipdkZ7kruNU5Yjc1"
-            target="_blank"
-            class="cta-btn"
-          >
-
-            <span class="cmd-prefix">$&</span>
-
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.96 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-            </svg>
-
-            <span class="text-small">
-              JOIN STRATEGY CHANNEL
-            </span>
-
-          </a>
-
-        </div>
-
-        <!-- FOOTER -->
-
-        <div class="footer-bar">
-
-          <p>FOR EDUCATIONAL PURPOSES ONLY</p>
-
-          <p class="credit">
-            ADV BY MARKETING JASOOS
-          </p>
-
-        </div>
-
-      </div>
-
-      <!-- ADS -->
-
-<div class="ads-banner-wrap">
-
-  <div style="
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    padding:6px 12px;
-    border:1.5px solid #7c3aed;
-    border-radius:10px;
-    font-family:'Poppins',sans-serif;
-    font-size:12px;
-    color:#ffffff;
-    background:rgba(124,58,237,0.08);
-  ">
-
-    <span>🔥</span>
-
-    <span>
-      Ads by 
-
-      <a 
-        href="https://t.me/+rueXSRWaGdE4YmY1"
-        target="_blank"
-        style="
-          color:#4da6ff;
-          text-decoration:none;
-          font-weight:700;
-        "
-      >
-        ADCRAFTAGENCY
-      </a>
-
-      • Boost Your Reach 🚀
-    </span>
-
-  </div>
-
 </div>
 
-    </div>
+<!-- HERO SECTION -->
 
+<section class="hero">
+
+  <div class="profile">
+    <img src="https://i.ibb.co/gbkLFJ3Y/DAMODARAN-DP.jpg" alt="Gautam Jha">
   </div>
 
-  <!-- =========================
-       STATUS BAR
-  ========================= -->
-
-  <div class="status-bar">
-
-    <span>
-      SYS: ONLINE
-      <span class="online">●</span>
-    </span>
-
-    <span id="clock"></span>
-
-    <span>
-      NIFTY:
-      <span class="online" id="nifty">
-        22,450.35 ▲
-      </span>
-    </span>
-
+  <div class="live-badge">
+    🟢 Live Market Community (लाइव मार्केट कम्युनिटी)
   </div>
 
-  <!-- =========================
-       SCRIPT
-  ========================= -->
+  <h1>
+    Trade Smarter with
+    <span>DAMODARAN S STOCK ANALYST</span>
+  </h1>
 
-  <script>
+  <div class="hindi-title">
+    (गौतम झा के साथ स्मार्ट ट्रेडिंग करें)
+  </div>
 
-    /* =========================
-       CLOCK
-    ========================= */
+  <p class="description">
+    Join the free Telegram channel for daily charts,
+    market updates and trading lessons.
 
-    function updateClock() {
+    <span class="hindi">
+      (रोज़ाना चार्ट, मार्केट अपडेट और ट्रेडिंग सीखने
+      के लिए फ्री टेलीग्राम चैनल जॉइन करें)
+    </span>
+  </p>
 
-      const now = new Date();
+  <a class="telegram-btn"
+     href="https://t.me/+5I293dSCj8NjNTc1"
+     target="_blank">
+    ✈️ Join Telegram Free
+    <small>(टेलीग्राम फ्री में जॉइन करें)</small>
+  </a>
 
-      const time = now.toLocaleTimeString("en-IN", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
+  <div class="free-text">
+    100% Free • No spam (100% फ्री • कोई स्पैम नहीं)
+  </div>
 
-      document.getElementById("clock").textContent = time;
-    }
+</section>
 
-    setInterval(updateClock, 1000);
+<!-- FEATURES SECTION -->
 
-    updateClock();
+<section class="features">
 
-    /* =========================
-       TICKER DATA
-    ========================= */
+  <div class="feature-card">
+    <span class="feature-icon">📊</span>
+    <h3>Daily Chart Analysis</h3>
+    <p>(रोज़ाना चार्ट विश्लेषण)</p>
+  </div>
 
-    const tickerData = [
+  <div class="feature-card">
+    <span class="feature-icon">🎯</span>
+    <h3>Clear Entry &amp; Exit Levels</h3>
+    <p>(साफ़ एंट्री और एग्जिट लेवल)</p>
+  </div>
 
-      {
-        sym: "NIFTY",
-        val: "22,450.35",
-        chg: "+1.24%",
-        up: true
-      },
+  <div class="feature-card">
+    <span class="feature-icon">📚</span>
+    <h3>Learn Price Action</h3>
+    <p>(प्राइस एक्शन सीखें)</p>
+  </div>
 
-      {
-        sym: "BANKNIFTY",
-        val: "48,220.10",
-        chg: "+0.84%",
-        up: true
-      },
+  <div class="feature-card">
+    <span class="feature-icon">🛡️</span>
+    <h3>Risk Management Tips</h3>
+    <p>(रिस्क मैनेजमेंट टिप्स)</p>
+  </div>
 
-      {
-        sym: "RELIANCE",
-        val: "2,845",
-        chg: "-0.32%",
-        up: false
-      },
+</section>
 
-      {
-        sym: "BTC",
-        val: "$68,420",
-        chg: "+3.8%",
-        up: true
-      },
+<!-- SECOND TELEGRAM CTA -->
 
-      {
-        sym: "ETH",
-        val: "$3,220",
-        chg: "+2.2%",
-        up: true
-      },
+<section class="bottom-cta">
 
-      {
-        sym: "GOLD",
-        val: "₹72,450",
-        chg: "-0.12%",
-        up: false
-      }
+  <h2>Don't miss the next move</h2>
 
-    ];
+  <div class="hindi">
+    (अगला मूव मिस मत करो)
+  </div>
 
-    const ticker = document.getElementById("ticker");
+  <a class="telegram-btn"
+     href="https://t.me/+5I293dSCj8NjNTc1"
+     target="_blank">
+    ✈️ Join Telegram Free
+    <small>(टेलीग्राम फ्री में जॉइन करें)</small>
+  </a>
 
-    function buildTicker() {
+</section>
 
-      let html = "";
+<div class="disclaimer">
+  Trading involves risk. Content is for educational only.
+  <br>
+  ट्रेडिंग में जोखिम शामिल है। यह कंटेंट केवल शिक्षा के उद्देश्य से है।
+</div>
 
-      tickerData.forEach(item => {
-
-        html += `
-          <div class="ticker-item">
-
-            <span class="ticker-sym">
-              ${item.sym}
-            </span>
-
-            <span class="ticker-val ${item.up ? "" : "down"}">
-              ${item.val}
-            </span>
-
-            <span class="ticker-chg">
-              ${item.chg}
-            </span>
-
-          </div>
-        `;
-      });
-
-      return html;
-    }
-
-    ticker.innerHTML = buildTicker() + buildTicker();
-
-    /* =========================
-       CANDLE CHART
-    ========================= */
-
-    const candleChart = document.getElementById("candleChart");
-
-    for (let i = 0; i < 24; i++) {
-
-      const bullish = Math.random() > 0.4;
-
-      const wickTop = Math.floor(Math.random() * 18) + 5;
-
-      const bodyHeight = Math.floor(Math.random() * 28) + 10;
-
-      const wickBottom = Math.floor(Math.random() * 18) + 5;
-
-      const candle = document.createElement("div");
-
-      candle.className = `candle ${bullish ? "bull" : "bear"}`;
-
-      candle.innerHTML = `
-        <div class="wick" style="height:${wickTop}px"></div>
-
-        <div class="body" style="height:${bodyHeight}px"></div>
-
-        <div class="wick" style="height:${wickBottom}px"></div>
-      `;
-
-      candleChart.appendChild(candle);
-    }
-
-    /* =========================
-       NIFTY RANDOM UPDATE
-    ========================= */
-
-    const nifty = document.getElementById("nifty");
-
-    setInterval(() => {
-
-      const base = 22450;
-
-      const random = (Math.random() * 100).toFixed(2);
-
-      const final = (base + Number(random)).toLocaleString();
-
-      nifty.innerHTML = `${final} ▲`;
-
-    }, 4000);
-
-  </script>
-
-</body>
-
-</html>
+</div>
